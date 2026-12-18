@@ -22,6 +22,10 @@ import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTE
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
+// Emberfall Duels ships as static files under game/; this entrypoint only hands them in.
+const ENTRY_TITLE = 'Emberfall Duels — deckbuilding card game';
+void ENTRY_TITLE;
+
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
 mkdirSync(join(out, 'screenshots'), { recursive: true });
