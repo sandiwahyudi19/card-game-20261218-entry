@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Emberfall Duels — a deckbuilding card game</title>
+<meta name="description" content="Emberfall Duels: build a deck, read enemy intents, chain combos and climb eight duels against the Ash Court.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div id="app">
+  <header id="topbar">
+    <div class="brand"><span class="brand-mark">♠</span> EMBERFALL <em>DUELS</em></div>
+    <div id="stage-track" aria-label="Duel progress"></div>
+    <div class="top-actions">
+      <span id="score-chip" title="Score">★ 0</span>
+      <button id="mute-btn" class="icon-btn" title="Sound on/off (M)">♪</button>
+      <button id="help-btn" class="icon-btn" title="How to play">?</button>
+    </div>
+  </header>
+
+  <!-- MENU -->
+  <section id="screen-menu" class="screen">
+    <div class="menu-hero">
+      <div class="hero-cards" aria-hidden="true">
+        <div class="hero-card hc1"><span>🔥</span><b>Ember Bolt</b><i>Deal 9</i></div>
+        <div class="hero-card hc2"><span>🛡️</span><b>Aegis Wall</b><i>Gain 11 Block</i></div>
+        <div class="hero-card hc3"><span>☠️</span><b>Venom Kiss</b><i>Apply 4 Poison</i></div>
+      </div>
+      <h1>EMBERFALL<br><span>DUELS</span></h1>
+      <p class="tagline">Eight duels against the Ash Court. Every win, draft a new card into your deck.
+      Read the enemy's intent, spend your energy wisely, and chain three cards to ignite a combo.</p>
+      <div class="mode-row" role="radiogroup" aria-label="Difficulty">
+        <button class="mode" data-mode="story"><b>🌿 Story</b><small>gentle foes · heal more</small></button>
+        <button class="mode selected" data-mode="normal"><b>⚔️ Normal</b><small>the intended climb</small></button>
+        <button class="mode" data-mode="hardcore"><b>💀 Hardcore</b><small>brutal foes · +50% score</small></button>
+      </div>
+      <button id="start-btn" class="big-btn">▶ &nbsp;Begin the climb</button>
+      <p class="menu-foot"><span id="best-score"></span> · Keys <kbd>1</kbd>–<kbd>9</kbd> play a card, <kbd>E</kbd> ends turn, <kbd>M</kbd> mutes · No downloads, works offline</p>
+    </div>
+  </section>
+
+  <!-- BATTLE -->
+  <section id="screen-battle" class="screen hidden">
+    <div id="arena">
+      <div id="enemy-zone">
+        <div id="intent" title="What the enemy will do next"></div>
+        <div id="enemy-portrait"><div id="enemy-emoji">👹</div><div id="enemy-shadow"></div></div>
+        <div id="enemy-name">Ash Imp</div>
+        <div class="hp-wrap"><div id="enemy-hp-fill" class="hp-fill enemy"></div><span id="enemy-hp-text"></span></div>
+        <div id="enemy-status" class="status-row"></div>
+      </div>
+      <div id="mid-zone">
+        <div id="turn-banner">Your turn</div>
+        <div id="combo-meter" title="Play 3 cards in one turn to ignite a combo"><span>🔥 COMBO</span><div class="combo-pips"><i></i><i></i><i></i></div></div>
+        <div id="log" aria-live="polite"></div>
+      </div>
+      <div id="player-zone">
+        <div id="player-portrait">🧙</div>
+        <div class="hp-wrap"><div id="player-hp-fill" class="hp-fill player"></div><span id="player-hp-text"></span></div>
+        <div id="player-status" class="status-row"></div>
+        <div id="energy" title="Energy: cards cost energy, refilled each turn"></div>
+      </div>
+    </div>
+    <div id="hand-row">
+      <div class="pile" id="draw-pile" title="Draw pile"><span>🂠</span><b id="draw-count">0</b><small>draw</small></div>
+      <div id="hand" aria-label="Your hand"></div>
+      <div class="pile" id="discard-pile" title="Discard pile"><span>🗑</span><b id="discard-count">0</b><small>discard</small></div>
+      <button id="end-turn" class="big-btn small">End turn ⏎</button>
+    </div>
+  </section>
+
+  <!-- DRAFT -->
+  <section id="screen-draft" class="screen hidden">
+    <h2 id="draft-title">Victory! Draft a card</h2>
+    <p id="draft-sub" class="tagline"></p>
+    <div id="draft-cards"></div>
+    <button id="skip-draft" class="ghost-btn">Skip draft (+15 score)</button>
+  </section>
+
+  <!-- END -->
+  <section id="screen-end" class="screen hidden">
+    <div id="end-emoji">🏆</div>
+    <h2 id="end-title">Champion of Emberfall</h2>
+    <p id="end-sub" class="tagline"></p>
+    <div id="end-stats"></div>
+    <button id="again-btn" class="big-btn">↻ &nbsp;Climb again</button>
+    <button id="menu-btn" class="ghost-btn">Back to menu</button>
+  </section>
+</div>
+
+<div id="help-modal" class="hidden" role="dialog" aria-label="How to play">
+  <div class="help-card">
+    <h3>How to play</h3>
+    <ul>
+      <li>🎯 Beat <b>8 foes</b> of the Ash Court, one duel at a time. Lose all HP and the climb ends.</li>
+      <li>⚡ Each turn you get <b>3 energy</b> and draw up to <b>5 cards</b>. Click a card (or press its number) to play it.</li>
+      <li>👁️ The badge above the enemy is its <b>intent</b> — exactly what it will do after your turn. Block big hits!</li>
+      <li>🛡️ <b>Block</b> absorbs damage and fades at the start of your next turn. ☠️ <b>Poison</b> ticks every turn. 🎯 <b>Vulnerable</b> foes take +50% damage. 💪 <b>Strength</b> adds damage to every attack.</li>
+      <li>🔥 Play <b>3 cards in one turn</b> to ignite a combo: +1 energy and bonus score.</li>
+      <li>🃏 After each win, <b>draft 1 of 3 cards</b> into your deck and heal a little. Build something broken!</li>
+    </ul>
+    <button id="help-close" class="big-btn small">Got it</button>
+  </div>
+</div>
+<div id="toast" class="hidden"></div>
+<script src="game.js"></script>
+</body>
+</html>
